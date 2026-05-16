@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<meta name="theme-color" content="#0f172a">
+<title>Daily Expenses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #334155;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --dilsi: #38bdf8;
+    --dilsi-bg: rgba(56,189,248,0.12);
+    --chanuka: #34d399;
+    --chanuka-bg: rgba(52,211,153,0.12);
+    --accent: #f59e0b;
+    --danger: #f87171;
+    --danger-bg: rgba(248,113,113,0.12);
+    --edit-color: #a78bfa;
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+  }
+
+  .safe-top { height: env(safe-area-inset-top, 20px); background: var(--bg); }
+  .safe-bottom { height: env(safe-area-inset-bottom, 16px); }
+  .app { max-width: 430px; margin: 0 auto; padding-bottom: 90px; }
+
+  .header { padding: 16px 20px 0; display: flex; align-items: center; justify-content: space-between; }
+  .header-left h1 { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -0.5px; }
+  .header-left .date { font-size: 13px; color: var(--text3); font-family: 'DM Mono', monospace; margin-top: 2px; }
+  .header-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 20px 0; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .card.wide { grid-column: span 2; }
+  .card.dilsi-card { border-left: 3px solid var(--dilsi); }
+  .card.chanuka-card { border-left: 3px solid var(--chanuka); }
+  .card.total-card { border-left: 3px solid var(--accent); }
+  .card-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .card-amount { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; color: var(--text); }
+  .card-amount.big { font-size: 24px; }
+
+  .form-section { margin: 16px 20px 0; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .person-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .person-btn { padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: var(--text2); cursor: pointer; transition: all 0.18s; text-align: center; }
+  .person-btn.dilsi.active { background: var(--dilsi-bg); border-color: var(--dilsi); color: var(--dilsi); }
+  .person-btn.chanuka.active { background: var(--chanuka-bg); border-color: var(--chanuka); color: var(--chanuka); }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--text3); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input, .field select { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 13px; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--text); outline: none; transition: border-color 0.15s; -webkit-appearance: none; }
+  .field input:focus, .field select:focus { border-color: var(--border2); }
+  .field input::placeholder { color: var(--text3); }
+  .field select option { background: var(--bg2); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .add-btn { width: 100%; padding: 13px; background: var(--accent); border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; color: #0f172a; cursor: pointer; transition: opacity 0.15s, transform 0.1s; }
+  .add-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+  .entries-header { padding: 20px 20px 10px; display: flex; align-items: center; justify-content: space-between; }
+  .entries-header span { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .entries-count { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .entries { padding: 0 20px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Swipe-to-reveal entry */
+  .entry-wrap { position: relative; border-radius: var(--radius); overflow: hidden; }
+  .entry-actions { position: absolute; right: 0; top: 0; bottom: 0; display: flex; }
+  .action-btn { width: 70px; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 18px; font-family: 'DM Sans', sans-serif; }
+  .action-btn span { font-size: 10px; font-weight: 600; }
+  .action-edit { background: rgba(167,139,250,0.18); color: var(--edit-color); }
+  .action-delete { background: var(--danger-bg); color: var(--danger); }
+
+  .entry {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px 14px; display: flex; align-items: center; gap: 12px;
+    position: relative; z-index: 1;
+    transition: transform 0.25s cubic-bezier(0.25,0.46,0.45,0.94);
+    will-change: transform; cursor: pointer; user-select: none;
+  }
+  .entry.swiped { transform: translateX(-140px); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .entry.new-entry { animation: slideIn 0.2s ease; }
+
+  .entry-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-dilsi { background: var(--dilsi); }
+  .dot-chanuka { background: var(--chanuka); }
+  .entry-body { flex: 1; min-width: 0; }
+  .entry-desc { font-size: 14px; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entry-meta { font-size: 12px; color: var(--text3); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cat-pill { font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+  .cat-food { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .cat-transport { background: rgba(56,189,248,0.15); color: #38bdf8; }
+  .cat-shopping { background: rgba(167,139,250,0.15); color: #a78bfa; }
+  .cat-bills { background: rgba(248,113,113,0.15); color: #f87171; }
+  .cat-health { background: rgba(52,211,153,0.15); color: #34d399; }
+  .cat-other { background: rgba(148,163,184,0.15); color: #94a3b8; }
+  .entry-amount { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; }
+  .swipe-hint { font-size: 11px; color: var(--text3); margin-left: 4px; }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 14px; }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* History */
+  .history-section { padding: 0 20px; }
+  .history-day { margin-bottom: 24px; }
+  .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .day-label { font-size: 13px; font-weight: 600; color: var(--text2); }
+  .day-total { font-family: 'DM Mono', monospace; font-size: 14px; color: var(--accent); font-weight: 500; }
+  .day-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .split-pill { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; }
+  .split-name { color: var(--text3); font-size: 11px; margin-bottom: 3px; }
+  .split-amt { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 13px; }
+
+  /* Edit Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.65);
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.22s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    width: 100%; max-width: 430px;
+    background: var(--bg2); border-top: 1px solid var(--border2);
+    border-radius: 20px 20px 0 0;
+    padding: 0 20px env(safe-area-inset-bottom, 20px);
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.32,0.72,0,1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-handle { width: 36px; height: 4px; background: var(--bg3); border-radius: 2px; margin: 12px auto 16px; }
+  .modal-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+  .modal-person-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .modal-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; padding-bottom: 8px; }
+  .modal-save { padding: 13px; background: var(--edit-color); border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; color: #0f172a; cursor: pointer; }
+  .modal-save:active { opacity: 0.85; }
+  .modal-delete-btn { padding: 13px; background: var(--danger-bg); border: 1px solid rgba(248,113,113,0.25); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; color: var(--danger); cursor: pointer; }
+  .modal-delete-btn:active { opacity: 0.75; }
+  .modal-cancel { grid-column: span 2; padding: 12px; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text2); cursor: pointer; }
+
+  /* Confirm dialog */
+  .confirm-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.72);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s;
+  }
+  .confirm-overlay.open { opacity: 1; pointer-events: all; }
+  .confirm-box {
+    background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius);
+    padding: 24px 20px; width: 100%; max-width: 320px; text-align: center;
+    transform: scale(0.92); transition: transform 0.18s;
+  }
+  .confirm-overlay.open .confirm-box { transform: scale(1); }
+  .confirm-icon { font-size: 28px; margin-bottom: 10px; }
+  .confirm-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .confirm-desc { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.4; }
+  .confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .confirm-cancel { padding: 12px; background: var(--bg3); border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text2); cursor: pointer; }
+  .confirm-ok { padding: 12px; background: var(--danger); border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; }
+
+  /* Bottom nav */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; padding: 8px 20px env(safe-area-inset-bottom, 8px); gap: 6px; max-width: 430px; margin: 0 auto; }
+  .nav-btn { flex: 1; padding: 10px; border-radius: var(--radius-sm); border: 1px solid transparent; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; transition: all 0.18s; text-align: center; }
+  .nav-btn.active { background: var(--bg2); border-color: var(--border2); color: var(--text); }
+
+  .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--bg3); border: 1px solid var(--border2); border-radius: 30px; padding: 10px 20px; font-size: 13px; color: var(--text); opacity: 0; transition: all 0.2s; pointer-events: none; white-space: nowrap; z-index: 999; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="safe-top"></div>
+<div class="app">
+  <div class="header">
+    <div class="header-left">
+      <h1>Daily Expenses</h1>
+      <div class="date" id="today-label"></div>
+    </div>
+    <div class="header-icon">💰</div>
+  </div>
+
+  <!-- TODAY -->
+  <div class="page active" id="page-today">
+    <div class="summary">
+      <div class="card dilsi-card">
+        <div class="card-label">Dilsi</div>
+        <div class="card-amount" id="dilsi-total">Rs. 0.00</div>
+      </div>
+      <div class="card chanuka-card">
+        <div class="card-label">Chanuka</div>
+        <div class="card-amount" id="chanuka-total">Rs. 0.00</div>
+      </div>
+      <div class="card wide total-card">
+        <div class="card-label">Combined today</div>
+        <div class="card-amount big" id="combined-total">Rs. 0.00</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="person-toggle">
+        <button class="person-btn dilsi active" id="btn-dilsi" onclick="selectPerson('Dilsi')">Dilsi</button>
+        <button class="person-btn chanuka" id="btn-chanuka" onclick="selectPerson('Chanuka')">Chanuka</button>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <input type="text" id="desc" placeholder="e.g. Lunch, Bus fare…" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Amount (Rs.)</label>
+          <input type="number" id="amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="category">
+            <option value="food">🍛 Food</option>
+            <option value="transport">🚌 Transport</option>
+            <option value="shopping">🛍 Shopping</option>
+            <option value="bills">🧾 Bills</option>
+            <option value="health">💊 Health</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addExpense()">Add Expense</button>
+    </div>
+
+    <div class="entries-header">
+      <span>Today's entries</span>
+      <span class="entries-count" id="entries-count">0 items</span>
+    </div>
+    <div class="entries" id="entries-list">
+      <div class="empty"><div class="empty-icon">📋</div>No expenses yet today</div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="page" id="page-history">
+    <div class="entries-header"><span>History</span></div>
+    <div class="history-section" id="history-content">
+      <div class="empty"><div class="empty-icon">📅</div>No history yet</div>
+    </div>
+  </div>
+
+  <div class="safe-bottom"></div>
+</div>
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-today" onclick="showPage('today')">Today</button>
+  <button class="nav-btn" id="nav-history" onclick="showPage('history')">History</button>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Expense</div>
+    <div class="modal-person-toggle">
+      <button class="person-btn dilsi active" id="modal-btn-dilsi" onclick="setModalPerson('Dilsi')">Dilsi</button>
+      <button class="person-btn chanuka" id="modal-btn-chanuka" onclick="setModalPerson('Chanuka')">Chanuka</button>
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <input type="text" id="modal-desc" placeholder="e.g. Lunch, Bus fare…" autocomplete="off">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Amount (Rs.)</label>
+        <input type="number" id="modal-amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="modal-category">
+          <option value="food">🍛 Food</option>
+          <option value="transport">🚌 Transport</option>
+          <option value="shopping">🛍 Shopping</option>
+          <option value="bills">🧾 Bills</option>
+          <option value="health">💊 Health</option>
+          <option value="other">📦 Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-btn-row">
+      <button class="modal-save" onclick="saveEdit()">Save changes</button>
+      <button class="modal-delete-btn" onclick="confirmDeleteModal()">Delete</button>
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-title">Delete this expense?</div>
+    <div class="confirm-desc" id="confirm-desc">This cannot be undone.</div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-ok" onclick="doDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'dilsi_chanuka_expenses_v1';
+let data = { entries: [] };
+let activePerson = 'Dilsi';
+let editingId = null;
+let pendingDeleteId = null;
+let modalPerson = 'Dilsi';
+let swipedEl = null;
+
+const catLabel = { food:'Food', transport:'Transport', shopping:'Shopping', bills:'Bills', health:'Health', other:'Other' };
+
+function load() {
+  try { const s = localStorage.getItem(KEY); if (s) data = JSON.parse(s); } catch(e) {}
+  render();
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+function fmt(n) { return 'Rs. ' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmtDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-LK', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
+}
+
+function selectPerson(p) {
+  activePerson = p;
+  document.getElementById('btn-dilsi').classList.toggle('active', p === 'Dilsi');
+  document.getElementById('btn-chanuka').classList.toggle('active', p === 'Chanuka');
+}
+
+function addExpense() {
+  const desc = document.getElementById('desc').value.trim();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const cat = document.getElementById('category').value;
+  if (!desc) { toast('Please enter a description'); return; }
+  if (!amount || amount <= 0) { toast('Please enter a valid amount'); return; }
+  data.entries.push({
+    id: Date.now(), date: todayKey(), person: activePerson, desc, cat,
+    amount: Math.round(amount * 100) / 100,
+    time: new Date().toLocaleTimeString('en-LK', { hour:'2-digit', minute:'2-digit' })
+  });
+  save();
+  document.getElementById('desc').value = '';
+  document.getElementById('amount').value = '';
+  render();
+  toast('Expense added ✓');
+}
+
+/* ── MODAL EDIT ── */
+function openEditModal(id) {
+  closeAllSwipes();
+  const e = data.entries.find(x => x.id === id);
+  if (!e) return;
+  editingId = id;
+  modalPerson = e.person;
+  document.getElementById('modal-desc').value = e.desc;
+  document.getElementById('modal-amount').value = e.amount;
+  document.getElementById('modal-category').value = e.cat;
+  document.getElementById('modal-btn-dilsi').classList.toggle('active', e.person === 'Dilsi');
+  document.getElementById('modal-btn-chanuka').classList.toggle('active', e.person === 'Chanuka');
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function setModalPerson(p) {
+  modalPerson = p;
+  document.getElementById('modal-btn-dilsi').classList.toggle('active', p === 'Dilsi');
+  document.getElementById('modal-btn-chanuka').classList.toggle('active', p === 'Chanuka');
+}
+
+function saveEdit() {
+  const desc = document.getElementById('modal-desc').value.trim();
+  const amount = parseFloat(document.getElementById('modal-amount').value);
+  const cat = document.getElementById('modal-category').value;
+  if (!desc) { toast('Please enter a description'); return; }
+  if (!amount || amount <= 0) { toast('Please enter a valid amount'); return; }
+  const e = data.entries.find(x => x.id === editingId);
+  if (e) { e.desc = desc; e.amount = Math.round(amount * 100) / 100; e.cat = cat; e.person = modalPerson; }
+  save(); closeModal(); render();
+  if (document.getElementById('page-history').classList.contains('active')) renderHistory();
+  toast('Expense updated ✓');
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  editingId = null;
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('edit-modal')) closeModal();
+}
+
+/* ── DELETE ── */
+function confirmDeleteModal() {
+  pendingDeleteId = editingId;
+  showConfirm();
+  closeModal();
+}
+
+function confirmDeleteFromSwipe(id) {
+  closeAllSwipes();
+  pendingDeleteId = id;
+  showConfirm();
+}
+
+function showConfirm() {
+  const e = data.entries.find(x => x.id === pendingDeleteId);
+  document.getElementById('confirm-desc').textContent = e ? `"${e.desc}" — ${fmt(e.amount)}` : 'This cannot be undone.';
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  pendingDeleteId = null;
+}
+
+function doDelete() {
+  data.entries = data.entries.filter(e => e.id !== pendingDeleteId);
+  save(); closeConfirm(); render();
+  if (document.getElementById('page-history').classList.contains('active')) renderHistory();
+  toast('Expense deleted');
+}
+
+/* ── SWIPE ── */
+function closeAllSwipes() {
+  if (swipedEl) { swipedEl.classList.remove('swiped'); swipedEl = null; }
+}
+
+function attachSwipe(el, id) {
+  let sx = 0, sy = 0, dragging = false, moved = false;
+  el.addEventListener('touchstart', e => {
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    dragging = true; moved = false;
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    const dx = e.touches[0].clientX - sx;
+    const dy = e.touches[0].clientY - sy;
+    if (Math.abs(dy) > Math.abs(dx) && !moved) { dragging = false; return; }
+    if (Math.abs(dx) > 6) moved = true;
+  }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (!dragging) return; dragging = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (!moved) {
+      if (!el.classList.contains('swiped')) openEditModal(id);
+      else closeAllSwipes();
+      return;
+    }
+    if (dx < -50) {
+      if (swipedEl && swipedEl !== el) closeAllSwipes();
+      el.classList.add('swiped'); swipedEl = el;
+    } else if (dx > 30) {
+      el.classList.remove('swiped'); if (swipedEl === el) swipedEl = null;
+    }
+  }, { passive: true });
+}
+
+function makeEntryHTML(e, histMode) {
+  const idAttr = histMode ? `entry-hist-${e.id}` : `entry-${e.id}`;
+  return `
+  <div class="entry-wrap">
+    <div class="entry-actions">
+      <button class="action-btn action-edit" onclick="openEditModal(${e.id})">✏️<span>Edit</span></button>
+      <button class="action-btn action-delete" onclick="confirmDeleteFromSwipe(${e.id})">🗑️<span>Delete</span></button>
+    </div>
+    <div class="entry${histMode ? '' : ' new-entry'}" id="${idAttr}">
+      <div class="entry-dot dot-${e.person.toLowerCase()}"></div>
+      <div class="entry-body">
+        <div class="entry-desc">${e.desc}</div>
+        <div class="entry-meta">
+          <span class="cat-pill cat-${e.cat}">${catLabel[e.cat]}</span>
+          ${e.person} · ${e.time}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="entry-amount">${fmt(e.amount)}</div>
+        <span class="swipe-hint">‹</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const today = todayKey();
+  document.getElementById('today-label').textContent = fmtDate(today);
+  const todayEntries = data.entries.filter(e => e.date === today);
+  const d = todayEntries.filter(e => e.person === 'Dilsi').reduce((s,e) => s+e.amount, 0);
+  const c = todayEntries.filter(e => e.person === 'Chanuka').reduce((s,e) => s+e.amount, 0);
+  document.getElementById('dilsi-total').textContent = fmt(d);
+  document.getElementById('chanuka-total').textContent = fmt(c);
+  document.getElementById('combined-total').textContent = fmt(d + c);
+  document.getElementById('entries-count').textContent = todayEntries.length + ' item' + (todayEntries.length !== 1 ? 's' : '');
+  const list = document.getElementById('entries-list');
+  if (!todayEntries.length) { list.innerHTML = '<div class="empty"><div class="empty-icon">📋</div>No expenses yet today</div>'; return; }
+  list.innerHTML = todayEntries.slice().reverse().map(e => makeEntryHTML(e, false)).join('');
+  list.querySelectorAll('.entry').forEach(el => {
+    const id = parseInt(el.id.replace('entry-',''));
+    attachSwipe(el, id);
+  });
+}
+
+function renderHistory() {
+  const byDate = {};
+  data.entries.forEach(e => { if (!byDate[e.date]) byDate[e.date] = []; byDate[e.date].push(e); });
+  const dates = Object.keys(byDate).sort().reverse();
+  const el = document.getElementById('history-content');
+  if (!dates.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📅</div>No history yet</div>'; return; }
+  el.innerHTML = dates.map(date => {
+    const entries = byDate[date];
+    const total = entries.reduce((s,e) => s+e.amount, 0);
+    const d = entries.filter(e => e.person==='Dilsi').reduce((s,e)=>s+e.amount,0);
+    const c = entries.filter(e => e.person==='Chanuka').reduce((s,e)=>s+e.amount,0);
+    const isToday = date === todayKey();
+    return `<div class="history-day">
+      <div class="day-header">
+        <span class="day-label">${isToday ? 'Today' : fmtDate(date)}</span>
+        <span class="day-total">${fmt(total)}</span>
+      </div>
+      <div class="day-split">
+        <div class="split-pill"><div class="split-name">Dilsi</div><div class="split-amt" style="color:var(--dilsi)">${fmt(d)}</div></div>
+        <div class="split-pill"><div class="split-name">Chanuka</div><div class="split-amt" style="color:var(--chanuka)">${fmt(c)}</div></div>
+      </div>
+      <div class="entries" style="padding:0;gap:8px;">
+        ${entries.slice().reverse().map(e => makeEntryHTML(e, true)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.entry').forEach(entryEl => {
+    const id = parseInt(entryEl.id.replace('entry-hist-',''));
+    attachSwipe(entryEl, id);
+  });
+}
+
+function showPage(p) {
+  closeAllSwipes();
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.getElementById('nav-' + p).classList.add('active');
+  if (p === 'history') renderHistory();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.addEventListener('touchstart', e => {
+  if (swipedEl && !swipedEl.closest('.entry-wrap').contains(e.target) && !e.target.closest('.action-btn'))
+    closeAllSwipes();
+}, { passive: true });
+
+load();
+</script>
+</body>
+</html>
